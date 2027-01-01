@@ -75,6 +75,14 @@ header{
   color:#fff;background:var(--accent);border:1px solid var(--accent);
   border-radius:12px;padding:12px;cursor:pointer}
 .lgGo:disabled{background:#A9C9FF;border-color:#A9C9FF;cursor:default}
+.lgQuota{text-align:center;margin-top:8px;font-size:11.5px;font-weight:800;line-height:1.7;color:#1A73E8;
+  background:#F3F6FB;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.lgQuota.full{color:#D93025}
+.sites{margin-top:22px;display:grid;gap:12px}
+.sitebox{background:#F3F6FB;border:1px solid var(--line);border-radius:16px;padding:14px 16px;
+  box-shadow:var(--shadow);font-size:12px;line-height:1.9;color:var(--sub)}
+.sitebox summary{font-size:13px;font-weight:800;color:var(--accent);cursor:pointer}
+.sitebox b{color:var(--ink)}
 .lgFoot{text-align:center;margin-top:14px;font-size:11px;line-height:1.9;color:#8A94A6}
 .acctBox{background:#F3F6FB;border:1px solid var(--line);border-radius:12px;
   padding:12px 14px;font-size:13px;line-height:1.9;color:var(--ink);margin:6px 0 4px}
@@ -214,6 +222,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
       <div class="chip">✓ 邮箱验证码登录</div>
       <div class="chip">✓ 验证码真发进邮箱</div>
       <div class="chip">✓ QQ 邮箱优先</div>
+      <div class="chip">✓ 每天 5 次验证码</div>
       <div class="chip">✓ WiFi 更安全</div>
     </div>
     <button class="btn btn-main" id="mainBtn">⬇ 下载 FJ 邮箱（最新版）</button>
@@ -232,15 +241,46 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
 
   <section class="safe">
     <h3><svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>邮箱验证码登录</h3>
-    <p>右上角「登录邮箱」弹浅蓝卡：填<em>邮箱地址</em>，点「获取验证码」，6 位码会<em>真发进你的邮箱</em>，页面不显示明文码。验证码 5 分钟有效、60 秒冷却、换邮箱或错码直接拒绝；登录态只存本机。收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP。</p>
+    <p>右上角「登录邮箱」弹浅蓝卡：填<em>邮箱地址</em>，点「获取验证码」，6 位码会<em>真发进你的邮箱</em>，页面不显示明文码。验证码 5 分钟有效、60 秒冷却、<em>每台设备每天最多发 5 次</em>、换邮箱或错码直接拒绝；登录态只存本机。收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP。</p>
     <div class="slist">
       <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4L19 6"/></svg>地址 + 验证码</div>
       <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4L19 6"/></svg>真发进邮箱</div>
       <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4L19 6"/></svg>页面不显示码</div>
       <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4L19 6"/></svg>QQ 邮箱优先</div>
       <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4L19 6"/></svg>5 分钟过期</div>
+      <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4L19 6"/></svg>每天 5 次</div>
     </div>
   </section>
+
+  <div class="sites">
+    <details class="sitebox">
+      <summary>我的站点 · 腾讯网（qq.com）</summary>
+      <div>
+        <b>腾讯网</b>｜兰州市 多云 -11℃｜搜索问AI｜邮箱 · 最新游戏 · 热门应用 · 网页设置<br>
+        频道：要闻 / 科技 / 财经 / AI / 热问 / 教育 / 国际 / 军事 / 娱乐 / 电视剧 / 体育 / NBA / 汽车 / 房产 / 科学<br>
+        产品：腾讯新闻、腾讯视频、微信、QQ、元宝、QQ音乐、QQ浏览器、ima、腾讯文档、腾讯会议、腾讯云、应用宝…<br>
+        要闻：国家主席习近平发表二〇二七年新年贺词；72个跨年特展抢客，快来长三角享受文化盛宴<br>
+        热点：特朗普宣布重要任命；恒大地产被广州中院正式裁定破产；125亿美元！湖人官宣球队正式易主<br>
+        科技：2027年第一天，马斯克重新坐回AI大模型牌桌；三位网络安全专家眼中的2027：AI跑得太快，安全行业抢修围栏<br>
+        财经：上证 3610.97 +0.76%｜深证 10497.77 +1.68%｜创业板 2227.20 +1.45%｜恒生 22773.48 +0.22%<br>
+        体育：NBA常规赛 湖人vs鹈鹕 直播中；30胜首队！马刺大胜黄蜂7连胜，文班31+14；马宁接替孙葆洁任足协裁委会主任<br>
+        游戏：2026年，我们的年度游戏是它们；JDG 3-2 eStar；QQ经典农场、欢乐麻将、羊了个羊<br>
+        Copyright 1998 - 2027 Tencent. All Rights Reserved
+      </div>
+    </details>
+    <details class="sitebox">
+      <summary>我的站点 ·《我的世界》官网（mc.163.com）</summary>
+      <div>
+        <b>全新视界 探索无限</b>｜首页 / 社区 / 新闻 / 开发者官网｜创造 . 探索 . 生存 .<br>
+        版本：龙与群山版本更新，参与主题季活动领海量绿宝石，福利皮肤登录即送；冰火大陆开放探索；本地联机全面优化<br>
+        平台：电脑版 · 移动版 · 安卓下载 · AppStore · 网易UU远程 · MuMu模拟器 · 网易云游戏 · 资产同步专区<br>
+        功能：模组中心 / 畅玩计划 / 我的山头（最多 40 人，不在线成员也能玩）/ 联机玩法 / 局域网联机 / 光线追踪 / 方块守护模式<br>
+        新闻：10月违规行为处罚公告(12/18)、11月违规行为处罚公告(12/10)、方块星推计划征稿活动(11/24)、群骑纷争版本更新(10/30)、2026《我的世界》开发者大会圆满落幕(10/30)<br>
+        适龄：3D沙盒游戏，适用于年满 8 周岁及以上用户；Minecraft 是 Microsoft 旗下 Mojang 开发的3D沙盒游戏，电脑端及手机端版本在中国大陆由网易游戏运营<br>
+        健康游戏忠告：抵制不良游戏，拒绝盗版游戏。适度游戏益脑，沉迷游戏伤身。
+      </div>
+    </details>
+  </div>
 
   <footer>
     FJ 邮箱 · 下载中心　|　静态页面，下载由浏览器或 FJ 邮箱 App 内下载功能完成<br>
@@ -251,7 +291,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
   <div class="lgCard">
     <button class="pvclose" id="mailClose" type="button">✕ 关闭</button>
     <div class="lgTitle">登录邮箱</div>
-    <div class="lgSub">填邮箱地址 → 点「获取验证码」→ 去邮箱收 6 位码，真发进邮箱，页面不显示</div>
+    <div class="lgSub">填邮箱地址 → 点「获取验证码」→ 去邮箱收 6 位码，真发进邮箱，页面不显示<br>每台设备每天最多发 5 次，零点自动恢复</div>
     <label class="lgLabel" for="lgEmail">邮箱地址</label>
     <input class="lgInput" id="lgEmail" type="email" inputmode="email" autocomplete="email" placeholder="你的QQ号@qq.com">
     <label class="lgLabel" for="lgCode">邮箱验证码</label>
@@ -260,8 +300,9 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
       <button class="lgGet" id="lgGet" type="button">获取验证码</button>
     </div>
     <div class="lgErr" id="lgErr"></div>
+    <div class="lgQuota" id="lgQuota"></div>
     <button class="lgGo" id="lgGo" type="button">登录</button>
-    <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>没收到就查一下垃圾箱；换邮箱要重新获取<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
+    <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>今日 5 次用完不再发送，零点自动恢复（换浏览器是另一份额度）<br>没收到就查一下垃圾箱；换邮箱要重新获取<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
   </div>
 </div>
 
@@ -459,6 +500,32 @@ function say(t){ var el=document.getElementById('toast');
   setTimeout(function(){ el.className='toast'; },2600); } }
 function lgErr(t){ var el=document.getElementById('lgErr'); if(el) el.textContent=t || ''; }
 
+/* 每台设备每天最多发 5 次验证码：按本机日期计数，零点自动归零。
+   纯静态页面做不到跨设备全局限流，额度存在本浏览器 localStorage 里。 */
+var QKEY='fjmail_vcode_daily', DAILY_MAX=5;
+function today(){
+  var d=new Date(), m=('0'+(d.getMonth()+1)).slice(-2), day=('0'+d.getDate()).slice(-2);
+  return d.getFullYear()+'-'+m+'-'+day;
+}
+function quota(){
+  var o=null; try{ o=JSON.parse(ls(QKEY)||'null'); }catch(err){}
+  if(!o || o.d!==today() || typeof o.n!=='number' || o.n<0){
+    o={d:today(), n:0}; lsSet(QKEY, JSON.stringify(o));
+  }
+  return o;
+}
+function quotaLeft(){ return Math.max(0, DAILY_MAX-quota().n); }
+function quotaTake(){ var o=quota(); o.n=Math.min(DAILY_MAX, o.n+1); lsSet(QKEY, JSON.stringify(o)); }
+function quotaBack(){ var o=quota(); o.n=Math.max(0, o.n-1); lsSet(QKEY, JSON.stringify(o)); }
+function renderQuota(){
+  var el=document.getElementById('lgQuota'); if(!el) return;
+  var left=quotaLeft();
+  el.className = left>0 ? 'lgQuota' : 'lgQuota full';
+  el.textContent = left>0
+    ? '今日还可发送 '+left+' / '+DAILY_MAX+' 次（零点自动恢复）'
+    : '今天的 '+DAILY_MAX+' 次已用完，明天零点自动恢复';
+}
+
 function vstate(){ try{ return JSON.parse(ls(VSTATE)||'null'); }catch(err){ return null; } }
 function digest(s){
   if(window.crypto && crypto.subtle){
@@ -470,7 +537,9 @@ function digest(s){
 }
 function tick(){
   var st=vstate(), b=document.getElementById('lgGet');
+  renderQuota();
   if(!b) return;
+  if(quotaLeft()<=0){ b.disabled=true; b.textContent='今日已用完'; return; }
   if(st && Date.now()-st.sentAt < COOL){
     b.disabled=true; b.textContent='重发 ('+Math.ceil((COOL-(Date.now()-st.sentAt))/1000)+'s)';
   } else { b.disabled=false; b.textContent='获取验证码'; }
@@ -480,10 +549,12 @@ async function sendCode(){
   var e=(document.getElementById('lgEmail').value||'').trim();
   lgErr('');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){ lgErr('先填正确的邮箱地址'); return; }
+  if(quotaLeft()<=0){ lgErr('今天 5 次已用完，明天零点自动恢复'); tick(); return; }
   var st=vstate();
   if(st && Date.now()-st.sentAt < COOL){ lgErr('60 秒内只能发一次，等倒计时结束'); return; }
   var b=document.getElementById('lgGet');
   b.disabled=true; b.textContent='发送中…';
+  quotaTake(); renderQuota();
   var code=String(Math.floor(100000+Math.random()*900000));
   try{
     var r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{
@@ -506,9 +577,12 @@ async function sendCode(){
     var h=await digest(code);
     lsSet(VSTATE, JSON.stringify({email:e, hash:h, exp:Date.now()+FIVE_MIN, sentAt:Date.now()}));
     document.getElementById('lgCode').value='';
-    lgErr('已发送，去邮箱查收（含垃圾箱）');
+    lgErr('已发送，去邮箱查收（含垃圾箱）；今日还剩 '+quotaLeft()+' 次');
     say('验证码已发到 '+e);
-  }catch(err){ lgErr(err.message||'发送失败，检查网络'); }
+  }catch(err){
+    quotaBack();                       // 没发出去不扣次数
+    lgErr(err.message||'发送失败，检查网络');
+  }
   tick();
 }
 async function doLogin(){
