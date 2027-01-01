@@ -241,7 +241,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
 
   <section class="safe">
     <h3><svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>邮箱验证码登录</h3>
-    <p>右上角「登录邮箱」弹浅蓝卡：填<em>邮箱地址</em>，点「获取验证码」，6 位码会<em>真发进你的邮箱</em>，页面不显示明文码。验证码 5 分钟有效、60 秒冷却、<em>每台设备每天最多发 5 次</em>、换邮箱或错码直接拒绝；登录态只存本机。收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP。</p>
+    <p>右上角「登录邮箱」弹浅蓝卡：填<em>邮箱地址</em>，点「获取验证码」，6 位码会<em>真发进你的邮箱</em>，页面不显示明文码。验证码 5 分钟有效、60 秒冷却、<em>每天最多发 5 次</em>、换邮箱或错码直接拒绝；额度条显示「全局限额」时，同一台设备换任何浏览器都共用这 5 次。登录态只存本机，收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP。</p>
     <div class="slist">
       <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4L19 6"/></svg>地址 + 验证码</div>
       <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4L19 6"/></svg>真发进邮箱</div>
@@ -291,7 +291,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
   <div class="lgCard">
     <button class="pvclose" id="mailClose" type="button">✕ 关闭</button>
     <div class="lgTitle">登录邮箱</div>
-    <div class="lgSub">填邮箱地址 → 点「获取验证码」→ 去邮箱收 6 位码，真发进邮箱，页面不显示<br>每台设备每天最多发 5 次，零点自动恢复</div>
+    <div class="lgSub">填邮箱地址 → 点「获取验证码」→ 去邮箱收 6 位码，真发进邮箱，页面不显示<br>每天最多发 5 次，零点自动恢复（额度条会标明是全局还是本机）</div>
     <label class="lgLabel" for="lgEmail">邮箱地址</label>
     <input class="lgInput" id="lgEmail" type="email" inputmode="email" autocomplete="email" placeholder="你的QQ号@qq.com">
     <label class="lgLabel" for="lgCode">邮箱验证码</label>
@@ -302,7 +302,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
     <div class="lgErr" id="lgErr"></div>
     <div class="lgQuota" id="lgQuota"></div>
     <button class="lgGo" id="lgGo" type="button">登录</button>
-    <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>今日 5 次用完不再发送，零点自动恢复（换浏览器是另一份额度）<br>没收到就查一下垃圾箱；换邮箱要重新获取<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
+    <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>今日 5 次用完即止，零点自动恢复；额度条显示「全局限额」时换浏览器也算同一份<br>没收到就查一下垃圾箱；换邮箱要重新获取<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
   </div>
 </div>
 
@@ -500,9 +500,10 @@ function say(t){ var el=document.getElementById('toast');
   setTimeout(function(){ el.className='toast'; },2600); } }
 function lgErr(t){ var el=document.getElementById('lgErr'); if(el) el.textContent=t || ''; }
 
-/* 每台设备每天最多发 5 次验证码：按本机日期计数，零点自动归零。
-   纯静态页面做不到跨设备全局限流，额度存在本浏览器 localStorage 里。 */
+/* 每天 5 次：优先走软件提供的 /quota 共享计数口（同一台设备换任何浏览器都算同一个人），
+   没有这个口时才退回本机 localStorage 计数。纯静态页本身做不到跨浏览器共享。 */
 var QKEY='fjmail_vcode_daily', DAILY_MAX=5;
+var QUOTA_MODE='auto', QUOTA_LEFT=null;
 function today(){
   var d=new Date(), m=('0'+(d.getMonth()+1)).slice(-2), day=('0'+d.getDate()).slice(-2);
   return d.getFullYear()+'-'+m+'-'+day;
@@ -517,14 +518,45 @@ function quota(){
 function quotaLeft(){ return Math.max(0, DAILY_MAX-quota().n); }
 function quotaTake(){ var o=quota(); o.n=Math.min(DAILY_MAX, o.n+1); lsSet(QKEY, JSON.stringify(o)); }
 function quotaBack(){ var o=quota(); o.n=Math.max(0, o.n-1); lsSet(QKEY, JSON.stringify(o)); }
+async function qService(op){
+  try{
+    var r=await fetch('/quota',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({op:op})});
+    var ct=r.headers.get('content-type')||'';
+    if(r.status===404||r.status===405||ct.indexOf('json')<0) return null;
+    var j=await r.json();
+    return {ok:j.ok!==false, left:(typeof j.left==='number'?j.left:null), error:j.error||''};
+  }catch(err){ return null; }
+}
+async function qTake(){
+  var g=await qService('take');
+  if(g){
+    QUOTA_MODE='global';
+    if(!g.ok){ QUOTA_LEFT=0; return {ok:false, msg:g.error||('今天 '+DAILY_MAX+' 次已用完，零点恢复')}; }
+    QUOTA_LEFT=g.left; return {ok:true, left:g.left, mode:'global'};
+  }
+  QUOTA_MODE='local';
+  if(quotaLeft()<=0) return {ok:false, msg:'今天 5 次已用完，明天零点自动恢复'};
+  quotaTake(); return {ok:true, left:quotaLeft(), mode:'local'};
+}
+async function qBack(){
+  if(QUOTA_MODE==='global') await qService('release'); else quotaBack();
+}
 function renderQuota(){
   var el=document.getElementById('lgQuota'); if(!el) return;
-  var left=quotaLeft();
+  var left=(QUOTA_MODE==='global'&&QUOTA_LEFT!==null)?QUOTA_LEFT:quotaLeft();
+  var tag=QUOTA_MODE==='global'?'全局限额 · 换浏览器也算'
+         :QUOTA_MODE==='auto'?'正在确认限额…':'本机限额 · 换浏览器会重置';
   el.className = left>0 ? 'lgQuota' : 'lgQuota full';
   el.textContent = left>0
-    ? '今日还可发送 '+left+' / '+DAILY_MAX+' 次（零点自动恢复）'
-    : '今天的 '+DAILY_MAX+' 次已用完，明天零点自动恢复';
+    ? '今日还可发送 '+left+' / '+DAILY_MAX+' 次（零点自动恢复）　'+tag
+    : '今天的 '+DAILY_MAX+' 次已用完，明天零点自动恢复　'+tag;
 }
+qService('peek').then(function(g){
+  if(g){ QUOTA_MODE='global'; QUOTA_LEFT=g.left; }
+  else { QUOTA_MODE='local'; QUOTA_LEFT=null; }
+  renderQuota(); tick();
+});
 
 function vstate(){ try{ return JSON.parse(ls(VSTATE)||'null'); }catch(err){ return null; } }
 function digest(s){
@@ -539,7 +571,8 @@ function tick(){
   var st=vstate(), b=document.getElementById('lgGet');
   renderQuota();
   if(!b) return;
-  if(quotaLeft()<=0){ b.disabled=true; b.textContent='今日已用完'; return; }
+  var qleft=(QUOTA_MODE==='global'&&QUOTA_LEFT!==null)?QUOTA_LEFT:quotaLeft();
+  if(qleft<=0){ b.disabled=true; b.textContent='今日已用完'; return; }
   if(st && Date.now()-st.sentAt < COOL){
     b.disabled=true; b.textContent='重发 ('+Math.ceil((COOL-(Date.now()-st.sentAt))/1000)+'s)';
   } else { b.disabled=false; b.textContent='获取验证码'; }
@@ -549,12 +582,13 @@ async function sendCode(){
   var e=(document.getElementById('lgEmail').value||'').trim();
   lgErr('');
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){ lgErr('先填正确的邮箱地址'); return; }
-  if(quotaLeft()<=0){ lgErr('今天 5 次已用完，明天零点自动恢复'); tick(); return; }
   var st=vstate();
   if(st && Date.now()-st.sentAt < COOL){ lgErr('60 秒内只能发一次，等倒计时结束'); return; }
+  var q=await qTake();
+  if(!q.ok){ lgErr(q.msg); tick(); return; }
   var b=document.getElementById('lgGet');
   b.disabled=true; b.textContent='发送中…';
-  quotaTake(); renderQuota();
+  renderQuota();
   var code=String(Math.floor(100000+Math.random()*900000));
   try{
     var r=await fetch('https://api.emailjs.com/api/v1.0/email/send',{
@@ -577,10 +611,10 @@ async function sendCode(){
     var h=await digest(code);
     lsSet(VSTATE, JSON.stringify({email:e, hash:h, exp:Date.now()+FIVE_MIN, sentAt:Date.now()}));
     document.getElementById('lgCode').value='';
-    lgErr('已发送，去邮箱查收（含垃圾箱）；今日还剩 '+quotaLeft()+' 次');
+    lgErr('已发送，去邮箱查收（含垃圾箱）；今日还剩 '+q.left+' 次');
     say('验证码已发到 '+e);
   }catch(err){
-    quotaBack();                       // 没发出去不扣次数
+    await qBack();                     // 没发出去不扣次数
     lgErr(err.message||'发送失败，检查网络');
   }
   tick();
