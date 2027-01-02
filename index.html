@@ -56,6 +56,11 @@ header{
   border-radius:20px;box-shadow:0 18px 50px rgba(18,60,115,.18);
   padding:20px 20px 22px;position:relative;animation:pop .24s ease both}
 .lgTitle{text-align:center;font-size:19px;font-weight:900;color:var(--accent);margin:2px 0 6px}
+.lgExit{display:block;width:100%;margin-top:14px;font-family:inherit;font-size:13px;font-weight:800;
+  color:var(--accent);background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:11px;cursor:pointer}
+.lgLogin{display:block;width:100%;margin-top:8px;font-family:inherit;font-size:12px;font-weight:800;
+  color:#fff;background:#188038;border:0;border-radius:12px;padding:11px;cursor:pointer}
 .lgSub{text-align:center;font-size:11.5px;line-height:1.8;color:var(--sub);margin:0 0 16px}
 .pvclose{position:absolute;right:14px;top:14px;font-family:inherit;font-size:12px;font-weight:800;
   color:var(--accent);background:#F3F6FB;border:1px solid var(--line);
@@ -325,8 +330,10 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
     <div class="lgErr" id="lgErr"></div>
     <div class="lgQuota" id="lgQuota"></div>
     <div class="lgQuota" id="lgBridge" style="font-weight:700">正在确认发信桥…</div>
+    <button class="lgLogin" id="lgGoLogin" type="button" style="display:none">去发信页登录微软账户（拿令牌）</button>
     <button class="lgGo" id="lgGo" type="button">登录</button>
-    <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>今日 5 次用完即止，零点自动恢复；额度条显示「全局限额」时换浏览器也算同一份<br><b>别换浏览器 / 清缓存反复点「获取验证码」</b>：那样会绕过每天 5 次；换浏览器后先去发信页重新登录一次<br>没收到就查一下垃圾箱；换邮箱要重新获取<br>发信页白名单要填 https://fjyouxiang.qd.je，微软登录态约 24 小时，过期再登一次；桥那边不限次数，每天 5 次是本页自己限的<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
+    <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>今日 5 次用完即止，零点自动恢复；额度条显示「全局限额」时换浏览器也算同一份<br><b>别换浏览器 / 清缓存反复点「获取验证码」</b>：那样会绕过每天 5 次；换浏览器后先去发信页重新登录一次<br>没收到就查一下垃圾箱；换邮箱要重新获取<br>白名单已保存也要在 fa/ 点一次「登录微软账户」拿令牌（约 24 小时）；桥连上只代表消息能往返，不代表已登录<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
+    <button class="lgExit" id="mailClose2" type="button">✕ 退出 / 关闭登录弹窗</button>
   </div>
 </div>
 
@@ -540,18 +547,41 @@ async function bridgeReady(){
   }
   throw new Error('没连上发信页：先打开 '+BRIDGE+' 点「登录微软账户」（白名单已保存也要登录一次），白名单填 https://fjyouxiang.qd.je');
 }
-/* 打开页面就把桥状态显示出来，不用点一下才知道接没接上；先给隐藏 iframe 一点加载时间 */
+/* 桥状态：ping 通只代表 iframe 消息往返正常，不代表发信页已拿到微软令牌。
+   所以把 ping 的真实返回显示出来，不替 fa/ 断言「已登录」。 */
+function pingText(info){
+  var t;
+  try{ t=(typeof info==='string')?info:JSON.stringify(info); }catch(err){ t=String(info); }
+  if(!t) t='ok';
+  return t.length>150 ? t.slice(0,150)+'…' : t;
+}
+function showBridge(ok, info){
+  var el=document.getElementById('lgBridge'), btn=document.getElementById('lgGoLogin');
+  if(!el) return;
+  var notSigned=false;
+  if(info && typeof info==='object'){
+    notSigned = info.signedIn===false || info.loggedIn===false || info.authenticated===false;
+  }
+  if(typeof info==='string' && /未登录|not signed|login required/i.test(info)) notSigned=true;
+  if(ok && !notSigned){
+    el.innerHTML='✓ 桥已连上（iframe 消息往返正常）<br><span style="font-weight:400;font-size:11px;color:#5F6B7A">ping 返回：'+esc(pingText(info))+'</span>';
+    el.style.color='#188038';
+  }else{
+    el.innerHTML=(ok?'○ 桥通了，但发信页没有微软登录态':'○ 桥没连上')
+      +'<br><span style="font-weight:400;font-size:11px;color:#5F6B7A">'+esc(pingText(info))+'</span>'
+      +'<br><span style="font-weight:400;font-size:11px">点下面绿色按钮去 fa/ 登录一次微软账户</span>';
+    el.style.color='#D93025';
+  }
+  if(btn) btn.style.display='block';
+}
 (function(){
-  var el=document.getElementById('lgBridge'); if(!el) return;
   (async function(){
     await new Promise(function(r){setTimeout(r,1200);});
     for(var i=0;i<5;i++){
-      try{ await quickPing();
-        el.textContent='✓ 桥已连上：'+BRIDGE+'（微软账户已登录）'; el.style.color='#188038'; return;
-      }catch(err){ await new Promise(function(r){setTimeout(r,600);}); }
+      try{ var info=await quickPing(); showBridge(true,info); return; }
+      catch(err){ await new Promise(function(r){setTimeout(r,600);}); }
     }
-    el.textContent='○ 桥待登录：打开 '+BRIDGE+' 点「登录微软账户」（白名单已保存也要登录一次）';
-    el.style.color='#D93025';
+    showBridge(false,'ping 超时：白名单或 iframe 没放行');
   })();
 })();
 var PROVIDERS = [
@@ -679,7 +709,9 @@ async function sendCode(){
     await qBack();                     // 没发出去不扣次数
     var m=(err && (err.message||err.error))?String(err.message||err.error):'发送失败，检查网络';
     if(/429|quota|limit/i.test(m)) m='发信额度到了：微软账户有每日收件人上限，等明天再看；不是每月 200 封那种第三方额度';
+    else if(/未登录|login|token|sign.?in/i.test(m)) m='发信页那边微软账户没登录或令牌过期了：点下面绿色按钮打开 fa/，点「登录微软账户」，回来再点获取。桥连上≠已登录';
     lgErr(m);
+    showBridge(true, m);   // 桥是通的，只是发信页没有微软登录态
   }
   tick();
 }
@@ -728,9 +760,11 @@ document.getElementById('loginBtn').onclick = function(){
 document.getElementById('acctClose').onclick = function(){
   document.getElementById('acctMask').classList.remove('on');
 };
-function openMail(){ document.getElementById('mailMask').classList.add('on'); }
+function openMail(){ lgErr(''); document.getElementById('mailMask').classList.add('on'); }
 function closeMail(){ document.getElementById('mailMask').classList.remove('on'); }
 document.getElementById('mailClose').onclick = closeMail;
+document.getElementById('mailClose2').onclick = closeMail;
+document.getElementById('lgGoLogin').onclick = function(){ window.open(BRIDGE,'_blank'); };
 document.getElementById('mailMask').addEventListener('click', function(e){ if (e.target===this) closeMail(); });
 document.addEventListener('keydown', function(e){ if (e.key==='Escape') closeMail(); });
 document.getElementById('lgGet').onclick = sendCode;
