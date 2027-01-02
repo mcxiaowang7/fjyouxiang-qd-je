@@ -330,7 +330,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
     <div class="lgErr" id="lgErr"></div>
     <div class="lgQuota" id="lgQuota"></div>
     <div class="lgQuota" id="lgBridge" style="font-weight:700">正在确认发信桥与微软登录态…</div>
-    <button class="lgLogin" id="lgGoLogin" type="button" style="display:none">去发信页登录微软账户（拿令牌）</button>
+    <button class="lgLogin" id="lgGoLogin" type="button" style="display:none">去 fa/ 保存白名单并登录微软账户</button>
     <button class="lgGo" id="lgGo" type="button">登录</button>
     <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>今日 5 次用完即止，零点自动恢复；额度条显示「全局限额」时换浏览器也算同一份<br><b>别换浏览器 / 清缓存反复点「获取验证码」</b>：那样会绕过每天 5 次；换浏览器后先去发信页重新登录一次<br>没收到就查一下垃圾箱；换邮箱要重新获取<br>白名单已保存也要在 fa/ 点一次「登录微软账户」拿令牌（约 24 小时）；桥连上只代表消息能往返，不代表已登录<br>收不到信就看 fa/ 的「发送日志」：显示「暂无记录」= 一次真实发信都没发生，去那边登录<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
     <button class="lgExit" id="mailClose2" type="button">✕ 退出 / 关闭登录弹窗</button>
@@ -583,9 +583,18 @@ function showBridge(ok, info){
       +'<br><span style="font-weight:400;font-size:11px;color:#5F6B7A">ping 返回：'+esc(pingText(info))+'</span>';
     el.style.color='#188038';
   }else{
+    var guide='';
+    if(!ok){
+      guide='<br><span style="font-weight:400;font-size:11px;color:#5F6B7A;line-height:1.7;display:block;text-align:left;margin-top:6px">'
+        +'本页来源：<b>'+esc(location.origin)+'</b><br>'
+        +'① 白名单和微软令牌存在 <b>fa/ 那个域名</b>的浏览器存储里，不是存在本页文件里<br>'
+        +'② 用<b>同一个浏览器</b>打开 fa/ → 白名单填 <b>'+esc(location.origin)+'</b>（不带路径/尾斜杠）→ 点「保存白名单」→ 点「登录微软账户」<br>'
+        +'③ 还超时就把白名单临时改成 <b>*</b> 保存后回来刷新：能通就是来源填法或浏览器第三方 iframe 存储被拦，测完改回具体域名'
+        +'</span>';
+    }
     el.innerHTML=(ok?'○ 桥通了，但发信页没有微软登录态':'○ 桥没连上')+extra
       +'<br><span style="font-weight:400;font-size:11px;color:#5F6B7A">ping 返回：'+esc(pingText(info))+'</span>'
-      +'<br><span style="font-weight:400;font-size:11px">点下面绿色按钮去 fa/ 登录一次微软账户</span>';
+      +'<br><span style="font-weight:400;font-size:11px">点下面绿色按钮去 fa/ 登录一次微软账户</span>'+guide;
     el.style.color='#D93025';
   }
   if(btn) btn.style.display=(ok&&!notSigned)?'none':'block';
@@ -597,7 +606,7 @@ function showBridge(ok, info){
       try{ var info=await quickPing(); showBridge(true,info); return; }
       catch(err){ await new Promise(function(r){setTimeout(r,600);}); }
     }
-    showBridge(false,'ping 超时：白名单或 iframe 没放行');
+    showBridge(false,'ping 超时：iframe 里的 fa/ 没回消息（白名单或登录态存在 fa/ 域名的浏览器存储里）');
   })();
 })();
 var PROVIDERS = [
