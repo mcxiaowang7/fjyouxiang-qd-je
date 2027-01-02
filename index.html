@@ -319,7 +319,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
   <div class="lgCard">
     <button class="pvclose" id="mailClose" type="button">✕ 关闭</button>
     <div class="lgTitle">登录邮箱</div>
-    <div class="lgSub">填邮箱地址 → 点「获取验证码」→ 去邮箱收 6 位码，真发进邮箱，页面不显示<br>直连你自己的「无桥发信引擎」：登录是一次全页跳转，回来令牌就在本域名下；引擎那边 60 秒重发 / 5 分钟有效 / 每邮箱每天 10 封 / 全站每天 200 封。本页每天最多发 5 次，<b>只有真发出信才扣次数</b>（额度条会标明是全局还是本机）</div>
+    <div class="lgSub">填邮箱地址 → 点「获取验证码」→ 去邮箱收 6 位码，真发进邮箱，页面不显示<br>直连你自己的「无桥发信引擎」：点获取会全页跳到 mcxiaowang7.github.io 的引擎页，登录一次微软账户，令牌落在引擎域名下；引擎那边 60 秒重发 / 5 分钟有效 / 每邮箱每天 10 封 / 全站每天 200 封。本页每天最多发 5 次，<b>只有真发出信才扣次数</b>（额度条会标明是全局还是本机）</div>
     <label class="lgLabel" for="lgEmail">邮箱地址</label>
     <input class="lgInput" id="lgEmail" type="email" inputmode="email" autocomplete="email" placeholder="你的QQ号@qq.com">
     <label class="lgLabel" for="lgCode">邮箱验证码</label>
@@ -330,9 +330,9 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
     <div class="lgErr" id="lgErr"></div>
     <div class="lgQuota" id="lgQuota"></div>
     <div class="lgQuota" id="lgBridge" style="font-weight:700">正在确认无桥发信引擎…</div>
-    <button class="lgLogin" id="lgGoLogin" type="button" style="display:none">打开发信引擎</button>
+    <button class="lgLogin" id="lgGoLogin" type="button" style="display:none">打开发信引擎（mcxiaowang7.github.io）</button>
     <button class="lgGo" id="lgGo" type="button">登录</button>
-    <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>今日 5 次用完即止，零点自动恢复；额度条显示「全局限额」时换浏览器也算同一份<br><b>别换浏览器 / 清缓存反复点「获取验证码」</b>：那样会绕过每天 5 次；换浏览器要在引擎页重新登录一次微软账户<br>没收到就查一下垃圾箱和 Outlook「已发送」；换邮箱要重新获取<br>点「获取验证码」若没登录会自动全页跳到发信引擎，登录回来再点一次即可（SPA 刷新令牌约 24 小时）<br>控制台自检在引擎页：MailClient.ping() / MailClient.redirectUri() / MailClient.lastSend()<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
+    <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>今日 5 次用完即止，零点自动恢复；额度条显示「全局限额」时换浏览器也算同一份<br><b>别换浏览器 / 清缓存反复点「获取验证码」</b>：那样会绕过每天 5 次；换浏览器要在引擎页重新登录一次微软账户<br>没收到就查一下垃圾箱和 Outlook「已发送」；换邮箱要重新获取<br>点「获取验证码」会全页跳到发信引擎页，登录微软账户后再点一次「获取验证码」，引擎把码带回本页自动接住（SPA 刷新令牌约 24 小时）<br>控制台自检在引擎页：MailClient.ping() / MailClient.redirectUri() / MailClient.lastSend()<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
     <button class="lgExit" id="mailClose2" type="button">✕ 退出 / 关闭登录弹窗</button>
   </div>
 </div>
@@ -513,15 +513,17 @@ var VSTATE='fjmail_vcode_state', FIVE_MIN=5*60*1000, COOL=60*1000;
    没有 iframe、没有 __mc:1、没有白名单、没有 github.io 那份登录态。
    登录是一次全页跳转，令牌落在发信引擎所在域名下；回来后点「获取验证码」
    由引擎直接调 Microsoft Graph 发信，把 {code, expireAt} 回给本页做校验。 */
-var ENGINE='./无桥发信引擎.html';        /* 和你这个页放同一个域名/工具下即可 */
-var ENGINE_REMOTE='https://mcxiaowang7.github.io/fa/%E6%97%A0%E6%A1%A5%E5%8F%91%E4%BF%A1%E5%BC%95%E6%93%8E.html';
+/* 引擎页真实地址：不能写 ./无桥发信引擎.html —— 你那个工具只传一个 HTML，
+   同域下没有第二个文件，跳过去就是 GitHub Pages 404。 */
+var ENGINE='https://mcxiaowang7.github.io/fa/%E6%97%A0%E6%A1%A5%E5%8F%91%E4%BF%A1%E5%BC%95%E6%93%8E.html';
+var ENGINE_REMOTE=ENGINE;
 var PENDING='fjmail_engine_pending', RESULT='fjmail_engine_result';
 var ENGINE_READY=false;
 
-function showEngine(txt,green){
+function showEngine(txt,green,showBtn){
   var el=document.getElementById('lgBridge'); if(!el) return;
   el.innerHTML=esc(txt); el.style.color=green?'#188038':'#D93025';
-  var btn=document.getElementById('lgGoLogin'); if(btn) btn.style.display='none';
+  var btn=document.getElementById('lgGoLogin'); if(btn) btn.style.display=showBtn?'block':'none';
 }
 /* 若引擎把 MailClient.sendCode 挂到本页（同域），就直接调；否则整页跳过去 */
 function engineCall(e){
@@ -533,13 +535,20 @@ function engineJump(e){
   var ret=location.href.split('#')[0];
   location.href=ENGINE+'?fjcall=1&email='+encodeURIComponent(e)+'&ret='+encodeURIComponent(ret);
 }
-/* 引擎回跳：优先 URL hash #fjcode=xxxxxx&exp=...&fjemail=...，其次同域 localStorage */
+/* 引擎回跳：github.io 和本域名不是同一个源，localStorage 不共享，
+   所以只认 URL 上带回来的码：#fjcode=... 或 ?fjcode=... */
+function parseEngineResult(str){
+  var q={};
+  str.replace(/^[?#]/,'').split('&').forEach(function(kv){
+    var i=kv.indexOf('='); if(i>0){ try{ q[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1)); }catch(err){ q[kv.slice(0,i)]=kv.slice(i+1); } }
+  });
+  if(!q.fjcode) return null;
+  return {code:q.fjcode, exp:Number(q.exp)||0, email:q.fjemail||''};
+}
 function engineResult(){
-  var h=location.hash.replace(/^#/,''), m=null;
-  if(h){
-    var q={}; h.split('&').forEach(function(kv){var i=kv.indexOf('='); if(i>0) q[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));});
-    if(q.fjcode) m={code:q.fjcode, exp:Number(q.exp)||0, email:q.fjemail||''};
-  }
+  var m=parseEngineResult(location.hash);
+  if(!m && location.search) m=parseEngineResult(location.search);
+  /* 同域部署引擎时才可能用得上，作为兼容保留 */
   if(!m){ try{ m=JSON.parse(localStorage.getItem(RESULT)||'null'); localStorage.removeItem(RESULT); }catch(err){} }
   return m;
 }
@@ -551,15 +560,18 @@ async function resumeEngine(){
     ENGINE_READY=!!(window.MailClient && typeof MailClient.sendCode==='function');
     if(ENGINE_READY) showEngine('✓ 已直连无桥发信引擎 · 点「获取验证码」就发',true);
     else if(p && Date.now()-p.t<10*60*1000){
-      showEngine('○ 登录回来了，再点一次「获取验证码」就交给发信引擎真发',false);
+      showEngine('○ 从引擎回来了，但 URL 上没带验证码：去引擎页控制台跑 MailClient.lastSend() 看有没有发信；或点下面按钮回引擎页',false,true);
       var ei=document.getElementById('lgEmail'); if(ei && !ei.value) ei.value=p.email;
-    }else showEngine('○ 无桥直连待命：点「获取验证码」会全页跳到发信引擎，登录一次回来自动接码',false);
+    }else showEngine('○ 无桥直连待命：点「获取验证码」全页跳到引擎页，登录一次再点一次即可',false,false);
     return;
   }
   var p2=null; try{ p2=JSON.parse(ls(PENDING)||'null'); }catch(err){}
   var e=(r.email||(p2&&p2.email)||'').trim();
   lsDel(PENDING);
-  if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+  if(location.hash || /[?&]fjcode=/.test(location.search)){
+    var clean=location.search.replace(/([?&])fjcode=[^&]*&?/,'$1').replace(/[?&]$/,'');
+    history.replaceState(null,'',location.pathname+clean);
+  }
   var code=String(r.code||'');
   if(!/^\d{6}$/.test(code) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){
     openMail(); lgErr('发信引擎回来的码不完整，再点一次「获取验证码」'); return;
@@ -717,7 +729,7 @@ async function sendCode(){
     var m=raw;
     if(/429|quota|limit/i.test(raw)) m='引擎防狂按到了：同邮箱 60 秒 / 每邮箱每天 10 封 / 全站每天 200 封，等会儿再试；本次不扣次数';
     else if(/未登录|login|token|sign.?in/i.test(raw)) m='引擎那边还是「未登录」：点一次「获取验证码」会全页跳过去登录微软账户，回来自动继续；本次不扣次数';
-    else if(/没返回验证码|__NEED_JUMP__|发送失败/i.test(raw)) m='发信引擎这次没发成：点「获取验证码」会全页跳到引擎页，登录一次回来再点；本次不扣次数';
+    else if(/没返回验证码|__NEED_JUMP__|发送失败/i.test(raw)) m='发信引擎这次没发成：点「获取验证码」会全页跳到 mcxiaowang7.github.io 的引擎页，登录一次回来再点；本次不扣次数';
     lgErr(m);
     showEngine('○ 引擎这次没发成，按上面红字处理（不扣次数）',false);
   }
