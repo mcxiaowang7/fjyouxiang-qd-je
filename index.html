@@ -319,7 +319,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
   <div class="lgCard">
     <button class="pvclose" id="mailClose" type="button">✕ 关闭</button>
     <div class="lgTitle">登录邮箱</div>
-    <div class="lgSub">填邮箱地址 → 点「获取验证码」→ 去邮箱收 6 位码，真发进邮箱，页面不显示<br>每天最多发 5 次，零点自动恢复（额度条会标明是全局还是本机）</div>
+    <div class="lgSub">填邮箱地址 → 点「获取验证码」→ 去邮箱收 6 位码，真发进邮箱，页面不显示<br>每天最多发 5 次，零点自动恢复；<b>只有真发出信才扣次数</b>（额度条会标明是全局还是本机）</div>
     <label class="lgLabel" for="lgEmail">邮箱地址</label>
     <input class="lgInput" id="lgEmail" type="email" inputmode="email" autocomplete="email" placeholder="你的QQ号@qq.com">
     <label class="lgLabel" for="lgCode">邮箱验证码</label>
@@ -332,7 +332,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
     <div class="lgQuota" id="lgBridge" style="font-weight:700">正在确认发信桥…</div>
     <button class="lgLogin" id="lgGoLogin" type="button" style="display:none">去发信页登录微软账户（拿令牌）</button>
     <button class="lgGo" id="lgGo" type="button">登录</button>
-    <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>今日 5 次用完即止，零点自动恢复；额度条显示「全局限额」时换浏览器也算同一份<br><b>别换浏览器 / 清缓存反复点「获取验证码」</b>：那样会绕过每天 5 次；换浏览器后先去发信页重新登录一次<br>没收到就查一下垃圾箱；换邮箱要重新获取<br>白名单已保存也要在 fa/ 点一次「登录微软账户」拿令牌（约 24 小时）；桥连上只代表消息能往返，不代表已登录<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
+    <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>今日 5 次用完即止，零点自动恢复；额度条显示「全局限额」时换浏览器也算同一份<br><b>别换浏览器 / 清缓存反复点「获取验证码」</b>：那样会绕过每天 5 次；换浏览器后先去发信页重新登录一次<br>没收到就查一下垃圾箱；换邮箱要重新获取<br>白名单已保存也要在 fa/ 点一次「登录微软账户」拿令牌（约 24 小时）；桥连上只代表消息能往返，不代表已登录<br>收不到信就看 fa/ 的「发送日志」：显示「暂无记录」= 一次真实发信都没发生，去那边登录<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
     <button class="lgExit" id="mailClose2" type="button">✕ 退出 / 关闭登录弹窗</button>
   </div>
 </div>
@@ -648,6 +648,14 @@ async function qTake(){
 async function qBack(){
   if(QUOTA_MODE==='global') await qService('release'); else quotaBack();
 }
+/* 只查还有没有次数，不扣；发信成功后再 qTake() */
+async function qPeek(){
+  var g=await qService('peek');
+  if(g){ QUOTA_MODE='global'; QUOTA_LEFT=g.left;
+    return {ok:g.left===null?true:g.left>0, left:g.left, mode:'global'}; }
+  QUOTA_MODE='local'; QUOTA_LEFT=null;
+  var l=quotaLeft(); return {ok:l>0, left:l, mode:'local'};
+}
 function renderQuota(){
   var el=document.getElementById('lgQuota'); if(!el) return;
   var left=(QUOTA_MODE==='global'&&QUOTA_LEFT!==null)?QUOTA_LEFT:quotaLeft();
@@ -690,8 +698,8 @@ async function sendCode(){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){ lgErr('先填正确的邮箱地址'); return; }
   var st=vstate();
   if(st && Date.now()-st.sentAt < COOL){ lgErr('60 秒内只能发一次，等倒计时结束'); return; }
-  var q=await qTake();
-  if(!q.ok){ lgErr(q.msg); tick(); return; }
+  var peek=await qPeek();
+  if(!peek.ok){ lgErr('今天 '+DAILY_MAX+' 次已用完，明天零点自动恢复'); tick(); return; }
   var b=document.getElementById('lgGet');
   b.disabled=true; b.textContent='发送中…';
   renderQuota();
@@ -700,18 +708,19 @@ async function sendCode(){
     var r=await MailClient.sendCode(e);
     var code=String(r && r.code ? r.code : '');
     if(!/^\d{6}$/.test(code)) throw new Error('发信页没返回验证码，检查那边的登录态');
+    /* 只有确认桥真的发了信，才扣一次 */
+    var q=await qTake();
     var h=await digest(code);
     lsSet(VSTATE, JSON.stringify({email:e, hash:h, exp:Date.now()+FIVE_MIN, sentAt:Date.now()}));
     document.getElementById('lgCode').value='';
-    lgErr('已发送，去邮箱查收（含垃圾箱）；今日还剩 '+q.left+' 次');
+    lgErr('已发送，去邮箱查收（含垃圾箱）；今日还剩 '+(q.ok?q.left:peek.left)+' 次');
     say('验证码已发到 '+e);
   }catch(err){
-    await qBack();                     // 没发出去不扣次数
     var m=(err && (err.message||err.error))?String(err.message||err.error):'发送失败，检查网络';
     if(/429|quota|limit/i.test(m)) m='发信额度到了：微软账户有每日收件人上限，等明天再看；不是每月 200 封那种第三方额度';
-    else if(/未登录|login|token|sign.?in/i.test(m)) m='发信页那边微软账户没登录或令牌过期了：点下面绿色按钮打开 fa/，点「登录微软账户」，回来再点获取。桥连上≠已登录';
+    else if(/未登录|login|token|sign.?in/i.test(m)) m='发信页顶部还是「未登录」：点绿色按钮打开 fa/ → 点「登录微软账户」走完登录 → 回来再点获取。桥连上只代表消息通了，没令牌就发不出信；本次不扣次数';
     lgErr(m);
-    showBridge(true, m);   // 桥是通的，只是发信页没有微软登录态
+    showBridge(true, m);
   }
   tick();
 }
