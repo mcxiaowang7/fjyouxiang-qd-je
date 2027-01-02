@@ -222,7 +222,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
   <section class="hero">
     <div class="kicker"><i></i> 淡蓝 · 干净 · 直接下</div>
     <h1>把好东西，<span>直接下载</span>下来</h1>
-    <p class="lead">一个能下载、也能登录邮箱的页面。填<b>邮箱地址 + 邮箱验证码</b>就能登：点「获取验证码」，6 位码真发进你的邮箱，不用服务器、不用手机号。主用 QQ 邮箱，也兼容网易邮箱。</p>
+    <p class="lead">一个能下载、也能登录邮箱的页面。填<b>邮箱地址 + 邮箱验证码</b>就能登：点「获取验证码」，6 位码真发进你的邮箱，不用自己搭服务器、不用手机号。主用 QQ 邮箱，也兼容网易邮箱。</p>
     <div class="chips">
       <div class="chip">✓ 邮箱验证码登录</div>
       <div class="chip">✓ 验证码真发进邮箱</div>
@@ -329,7 +329,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
     </div>
     <div class="lgErr" id="lgErr"></div>
     <div class="lgQuota" id="lgQuota"></div>
-    <div class="lgQuota" id="lgBridge" style="font-weight:700">正在确认发信桥…</div>
+    <div class="lgQuota" id="lgBridge" style="font-weight:700">正在确认发信桥与微软登录态…</div>
     <button class="lgLogin" id="lgGoLogin" type="button" style="display:none">去发信页登录微软账户（拿令牌）</button>
     <button class="lgGo" id="lgGo" type="button">登录</button>
     <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>今日 5 次用完即止，零点自动恢复；额度条显示「全局限额」时换浏览器也算同一份<br><b>别换浏览器 / 清缓存反复点「获取验证码」</b>：那样会绕过每天 5 次；换浏览器后先去发信页重新登录一次<br>没收到就查一下垃圾箱；换邮箱要重新获取<br>白名单已保存也要在 fa/ 点一次「登录微软账户」拿令牌（约 24 小时）；桥连上只代表消息能往返，不代表已登录<br>收不到信就看 fa/ 的「发送日志」：显示「暂无记录」= 一次真实发信都没发生，去那边登录<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
@@ -343,7 +343,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
     <div class="dbody">
       <div class="acctBox" id="acctBox"></div>
       <div style="font-size:12.5px;line-height:1.8;color:var(--sub)">
-        只能登录一个账户，不能多登录。如需更换，先退出登录再重新填地址与授权码。</div>
+        只能登录一个账户，不能多登录。如需更换，先退出登录再重新填邮箱地址与验证码。</div>
     </div>
     <div class="dbtns">
       <button id="acctClose" type="button">关闭</button>
@@ -536,15 +536,30 @@ var VSTATE='fjmail_vcode_state', FIVE_MIN=5*60*1000, COOL=60*1000;
  };
 })();
 /* 用：MailClient.sendCode('a@b.com').then(r=>console.log(r.code)) */
+var LAST_PING=null;
+/* fa/ 的 ping 实际返回：{ok:true,version:1,bridge:'...',logged:false,quota:-1}
+   logged 才是发信页有没有微软令牌；quota:-1 表示那边不限次数。 */
+function notSignedIn(info){
+  if(!info) return false;
+  if(typeof info==='string') return /未登录|not signed|login required/i.test(info);
+  return info.logged===false || info.signedIn===false || info.loggedIn===false || info.authenticated===false;
+}
 function quickPing(){
   return Promise.race([MailClient.ping(),
     new Promise(function(_,rej){setTimeout(function(){rej({message:'ping 超时'});},2500);})]);
 }
 async function bridgeReady(){
+  var notSigned=false;
   for(var i=0;i<5;i++){
-    try{ await quickPing(); return true; }
-    catch(err){ await new Promise(function(r){setTimeout(r,600);}); }
+    try{
+      var info=await quickPing(); LAST_PING=info;
+      if(notSignedIn(info)){ notSigned=true; break; }
+      showBridge(true,info);
+      return true;
+    }
+    catch(err){ LAST_PING=null; await new Promise(function(r){setTimeout(r,600);}); }
   }
+  if(notSigned) throw new Error('发信页那边微软账户没登录或令牌过期：点绿色按钮打开 '+BRIDGE+' → 点「登录微软账户」，回来再获取');
   throw new Error('没连上发信页：先打开 '+BRIDGE+' 点「登录微软账户」（白名单已保存也要登录一次），白名单填 https://fjyouxiang.qd.je');
 }
 /* 桥状态：ping 通只代表 iframe 消息往返正常，不代表发信页已拿到微软令牌。
@@ -558,21 +573,22 @@ function pingText(info){
 function showBridge(ok, info){
   var el=document.getElementById('lgBridge'), btn=document.getElementById('lgGoLogin');
   if(!el) return;
-  var notSigned=false;
+  var notSigned=notSignedIn(info);
+  var extra='';
   if(info && typeof info==='object'){
-    notSigned = info.signedIn===false || info.loggedIn===false || info.authenticated===false;
+    if(info.quota===-1) extra='<br><span style="font-weight:400;font-size:11px;color:#188038">桥那边次数不限；本页每天 5 次是自己限的</span>';
   }
-  if(typeof info==='string' && /未登录|not signed|login required/i.test(info)) notSigned=true;
   if(ok && !notSigned){
-    el.innerHTML='✓ 桥已连上（iframe 消息往返正常）<br><span style="font-weight:400;font-size:11px;color:#5F6B7A">ping 返回：'+esc(pingText(info))+'</span>';
+    el.innerHTML='✓ 桥已连上，发信页已登录微软账户'+extra
+      +'<br><span style="font-weight:400;font-size:11px;color:#5F6B7A">ping 返回：'+esc(pingText(info))+'</span>';
     el.style.color='#188038';
   }else{
-    el.innerHTML=(ok?'○ 桥通了，但发信页没有微软登录态':'○ 桥没连上')
-      +'<br><span style="font-weight:400;font-size:11px;color:#5F6B7A">'+esc(pingText(info))+'</span>'
+    el.innerHTML=(ok?'○ 桥通了，但发信页没有微软登录态':'○ 桥没连上')+extra
+      +'<br><span style="font-weight:400;font-size:11px;color:#5F6B7A">ping 返回：'+esc(pingText(info))+'</span>'
       +'<br><span style="font-weight:400;font-size:11px">点下面绿色按钮去 fa/ 登录一次微软账户</span>';
     el.style.color='#D93025';
   }
-  if(btn) btn.style.display='block';
+  if(btn) btn.style.display=(ok&&!notSigned)?'none':'block';
 }
 (function(){
   (async function(){
@@ -720,7 +736,7 @@ async function sendCode(){
     if(/429|quota|limit/i.test(m)) m='发信额度到了：微软账户有每日收件人上限，等明天再看；不是每月 200 封那种第三方额度';
     else if(/未登录|login|token|sign.?in/i.test(m)) m='发信页顶部还是「未登录」：点绿色按钮打开 fa/ → 点「登录微软账户」走完登录 → 回来再点获取。桥连上只代表消息通了，没令牌就发不出信；本次不扣次数';
     lgErr(m);
-    showBridge(true, m);
+    showBridge(true, LAST_PING || m);   // 保留 ping 原始诊断，别被错误文案覆盖
   }
   tick();
 }
