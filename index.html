@@ -47,7 +47,7 @@ header{
   cursor:pointer;white-space:nowrap;transition:transform .16s ease,filter .16s ease}
 .hlogin:active{transform:scale(.97)}
 
-/* 登录邮箱：浅蓝登录卡，邮箱地址 + 16 位授权码 */
+/* 登录邮箱：浅蓝登录卡，邮箱地址 + 邮箱验证码 */
 .mailMask{position:fixed;inset:0;z-index:70;background:rgba(18,60,115,.18);
   display:none;align-items:center;justify-content:center;padding:20px;
   backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);overflow:auto}
@@ -246,7 +246,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
 
   <section class="safe">
     <h3><svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>邮箱验证码登录</h3>
-    <p>右上角「登录邮箱」弹浅蓝卡：填<em>邮箱地址</em>，点「获取验证码」，6 位码由<em>你自己的「邮件客户端」桥</em>（登录的微软账户）真发进邮箱，本页只借它发信，没有第三方月度额度。验证码 5 分钟有效、60 秒冷却、<em>每天最多发 5 次</em>、换邮箱或错码直接拒绝；额度条显示「全局限额」时，同一台设备换任何浏览器都共用这 5 次；显示「本机限额」时换浏览器会重置，但换浏览器后要重新登录一次微软账户才能发。登录态只存本机，收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP。</p>
+    <p>右上角「登录邮箱」弹浅蓝卡：填<em>邮箱地址</em>，点「获取验证码」，6 位码由<em>你自己的「无桥发信引擎」</em>（登录的微软账户后直接调 Microsoft Graph）真发进邮箱，没有 iframe、没有白名单、没有第三方月度额度。验证码 5 分钟有效、60 秒冷却、<em>每天最多发 5 次</em>、换邮箱或错码直接拒绝；额度条显示「全局限额」时，同一台设备换任何浏览器都共用这 5 次；显示「本机限额」时换浏览器会重置，换浏览器后要在引擎页重新登录一次微软账户才能发。登录态只存本机，收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP。</p>
     <div class="slist">
       <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4L19 6"/></svg>地址 + 验证码</div>
       <div class="sitem"><svg viewBox="0 0 24 24" fill="none" stroke="#1A73E8" stroke-width="2.4" stroke-linecap="round"><path d="M5 12l4 4L19 6"/></svg>真发进邮箱</div>
@@ -319,7 +319,7 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
   <div class="lgCard">
     <button class="pvclose" id="mailClose" type="button">✕ 关闭</button>
     <div class="lgTitle">登录邮箱</div>
-    <div class="lgSub">填邮箱地址 → 点「获取验证码」→ 去邮箱收 6 位码，真发进邮箱，页面不显示<br>连上专属桥就直接调 fa/ 的「发送验证码」（60 秒重发 / 5 分钟有效 / 最多 5 次尝试由 fa/ 那边管）；本页每天最多发 5 次，<b>只有真发出信才扣次数</b>（额度条会标明是全局还是本机）</div>
+    <div class="lgSub">填邮箱地址 → 点「获取验证码」→ 去邮箱收 6 位码，真发进邮箱，页面不显示<br>直连你自己的「无桥发信引擎」：登录是一次全页跳转，回来令牌就在本域名下；引擎那边 60 秒重发 / 5 分钟有效 / 每邮箱每天 10 封 / 全站每天 200 封。本页每天最多发 5 次，<b>只有真发出信才扣次数</b>（额度条会标明是全局还是本机）</div>
     <label class="lgLabel" for="lgEmail">邮箱地址</label>
     <input class="lgInput" id="lgEmail" type="email" inputmode="email" autocomplete="email" placeholder="你的QQ号@qq.com">
     <label class="lgLabel" for="lgCode">邮箱验证码</label>
@@ -329,10 +329,10 @@ footer{text-align:center;margin-top:30px;font-size:11.5px;line-height:1.9;color:
     </div>
     <div class="lgErr" id="lgErr"></div>
     <div class="lgQuota" id="lgQuota"></div>
-    <div class="lgQuota" id="lgBridge" style="font-weight:700">正在确认发信桥与微软登录态…</div>
-    <button class="lgLogin" id="lgGoLogin" type="button" style="display:none">去 fa/ 保存白名单并登录微软账户</button>
+    <div class="lgQuota" id="lgBridge" style="font-weight:700">正在确认无桥发信引擎…</div>
+    <button class="lgLogin" id="lgGoLogin" type="button" style="display:none">打开发信引擎</button>
     <button class="lgGo" id="lgGo" type="button">登录</button>
-    <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>今日 5 次用完即止，零点自动恢复；额度条显示「全局限额」时换浏览器也算同一份<br><b>别换浏览器 / 清缓存反复点「获取验证码」</b>：那样会绕过每天 5 次；换浏览器后先去发信页重新登录一次<br>没收到就查一下垃圾箱；换邮箱要重新获取<br>连上后本页直接调 fa/ 的「发送验证码」，码和有效期全用 fa/ 回传的；fa/ 顶部若是「未登录」，点一次「登录微软账户」拿令牌（约 24 小时）再回来点<br>收不到信就看 fa/ 的「发送日志」：显示「暂无记录」= 一次真实发信都没发生，去那边登录<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
+    <div class="lgFoot">验证码 5 分钟内有效，60 秒后才能重发<br>今日 5 次用完即止，零点自动恢复；额度条显示「全局限额」时换浏览器也算同一份<br><b>别换浏览器 / 清缓存反复点「获取验证码」</b>：那样会绕过每天 5 次；换浏览器要在引擎页重新登录一次微软账户<br>没收到就查一下垃圾箱和 Outlook「已发送」；换邮箱要重新获取<br>点「获取验证码」若没登录会自动全页跳到发信引擎，登录回来再点一次即可（SPA 刷新令牌约 24 小时）<br>控制台自检在引擎页：MailClient.ping() / MailClient.redirectUri() / MailClient.lastSend()<br>收发邮件仍由 FJ 邮箱 App 走 IMAP / SMTP</div>
     <button class="lgExit" id="mailClose2" type="button">✕ 退出 / 关闭登录弹窗</button>
   </div>
 </div>
@@ -504,95 +504,81 @@ mask.addEventListener('click', function(e){ if (e.target === mask) close(); });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
 document.getElementById('logoImg').src = 'data:image/jpeg;base64,' + LOGO;
 
-/* 登录邮箱：邮箱验证码（走自己的「邮件客户端」桥，由已登录的微软账户发信）
-   没有 EmailJS 三串 ID，也没有第三方月度额度；验证码 5 分钟有效、60 秒冷却、换邮箱/错码拒绝。
+/* 登录邮箱：邮箱验证码（直连自己的「无桥发信引擎」，微软账户登录后直接调 Graph 发信）
+   没有 iframe / 白名单 / EmailJS 三串 ID，也没有第三方月度额度；验证码 5 分钟有效、60 秒冷却、换邮箱/错码拒绝。
    真正的收发仍由 FJ 邮箱 App 走 IMAP / SMTP。 */
-var BRIDGE='https://mcxiaowang7.github.io/fa/';
 var VSTATE='fjmail_vcode_state', FIVE_MIN=5*60*1000, COOL=60*1000;
 
-/* 下面这段就是你「邮件客户端」页里给的连接代码，原样贴进来，一个字没改。
-   令牌留在 mcxiaowang7.github.io 那个域名下，本页只借它发信。 */
-(function(){
- var B='https://mcxiaowang7.github.io/fa/';
- var f=document.createElement('iframe');
- f.src=B; f.style.cssText='position:absolute;width:0;height:0;border:0';
- document.body.appendChild(f);
- var n=1,w={};
- addEventListener('message',function(e){
- if(!e.data||e.data.__mc!==1||e.source!==f.contentWindow)return;
- var p=w[e.data.id]; if(!p)return; delete w[e.data.id];
- e.data.error?p.rej(e.data.error):p.res(e.data.result);
- });
- function call(m,d){return new Promise(function(res,rej){
- var id=n++; w[id]={res:res,rej:rej};
- f.contentWindow.postMessage(Object.assign({__mc:1,id:id,method:m},d||{}),'*');
- setTimeout(function(){if(w[id]){delete w[id];rej({message:'桥没响应，先打开 '+B+' 登录一次'})}},15000);
- });}
- window.MailClient={
- ping:function(){return call('ping')},
- send:function(to,subject,text){return call('send',{to:to,subject:subject,text:text})},
- sendCode:function(to){return call('sendCode',{to:to})},
- quota:function(){return call('quota')}
- };
-})();
-/* 用：MailClient.sendCode('a@b.com').then(r=>console.log(r.code)) */
-var LAST_PING=null;
-/* fa/ 的 ping 返回：{ok:true,version:1,bridge:'...',logged:...,quota:-1}
-   本页不解读 logged，连上就直接把 sendCode 打过去；能不能发、登录态如何，
-   一律由 fa/ 那边的验证码服务自己回答。 */
-function quickPing(){
-  return Promise.race([MailClient.ping(),
-    new Promise(function(_,rej){setTimeout(function(){rej({message:'ping 超时'});},2500);})]);
+/* ===== 无桥直连：新版「无桥发信引擎」=====
+   没有 iframe、没有 __mc:1、没有白名单、没有 github.io 那份登录态。
+   登录是一次全页跳转，令牌落在发信引擎所在域名下；回来后点「获取验证码」
+   由引擎直接调 Microsoft Graph 发信，把 {code, expireAt} 回给本页做校验。 */
+var ENGINE='./无桥发信引擎.html';        /* 和你这个页放同一个域名/工具下即可 */
+var ENGINE_REMOTE='https://mcxiaowang7.github.io/fa/%E6%97%A0%E6%A1%A5%E5%8F%91%E4%BF%A1%E5%BC%95%E6%93%8E.html';
+var PENDING='fjmail_engine_pending', RESULT='fjmail_engine_result';
+var ENGINE_READY=false;
+
+function showEngine(txt,green){
+  var el=document.getElementById('lgBridge'); if(!el) return;
+  el.innerHTML=esc(txt); el.style.color=green?'#188038':'#D93025';
+  var btn=document.getElementById('lgGoLogin'); if(btn) btn.style.display='none';
 }
-/* 连上即直连：只在页面加载时探一次桥用于显示状态，
-   点「获取验证码」不再有任何前置 ping / 登录态判断。 */
-var BRIDGE_OK=false;
-async function connectBridge(){
-  await new Promise(function(r){setTimeout(r,1200);});   // 给隐藏 iframe 一点加载时间
-  for(var i=0;i<5;i++){
-    try{
-      var info=await quickPing(); LAST_PING=info;
-      BRIDGE_OK=true; showBridge(true,info); return;
-    }
-    catch(err){ LAST_PING=null; await new Promise(function(r){setTimeout(r,600);}); }
+/* 若引擎把 MailClient.sendCode 挂到本页（同域），就直接调；否则整页跳过去 */
+function engineCall(e){
+  if(window.MailClient && typeof MailClient.sendCode==='function') return MailClient.sendCode(e);
+  return Promise.reject({message:'__NEED_JUMP__'});
+}
+function engineJump(e){
+  lsSet(PENDING, JSON.stringify({email:e,t:Date.now()}));
+  var ret=location.href.split('#')[0];
+  location.href=ENGINE+'?fjcall=1&email='+encodeURIComponent(e)+'&ret='+encodeURIComponent(ret);
+}
+/* 引擎回跳：优先 URL hash #fjcode=xxxxxx&exp=...&fjemail=...，其次同域 localStorage */
+function engineResult(){
+  var h=location.hash.replace(/^#/,''), m=null;
+  if(h){
+    var q={}; h.split('&').forEach(function(kv){var i=kv.indexOf('='); if(i>0) q[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1));});
+    if(q.fjcode) m={code:q.fjcode, exp:Number(q.exp)||0, email:q.fjemail||''};
   }
-  BRIDGE_OK=false;
-  showBridge(false,'ping 超时：iframe 里的 fa/ 没回消息（白名单或登录态存在 fa/ 域名的浏览器存储里）');
+  if(!m){ try{ m=JSON.parse(localStorage.getItem(RESULT)||'null'); localStorage.removeItem(RESULT); }catch(err){} }
+  return m;
 }
-/* 桥状态：连上就绿、就直调；ping 原文如实显示，但本页不替 fa/ 下结论。 */
-function pingText(info){
-  var t;
-  try{ t=(typeof info==='string')?info:JSON.stringify(info); }catch(err){ t=String(info); }
-  if(!t) t='ok';
-  return t.length>150 ? t.slice(0,150)+'…' : t;
-}
-function showBridge(ok, info, needLogin){
-  var el=document.getElementById('lgBridge'), btn=document.getElementById('lgGoLogin');
-  if(!el) return;
-  var extra='';
-  if(info && typeof info==='object'){
-    if(info.quota===-1) extra='<br><span style="font-weight:400;font-size:11px;color:#188038">桥那边次数不限；本页每天 5 次是自己限的</span>';
+/* 页面加载时接住引擎回传的码：只有真发过信才扣本页 5 次中的一次 */
+async function resumeEngine(){
+  var r=engineResult();
+  if(!r){
+    var p=null; try{ p=JSON.parse(ls(PENDING)||'null'); }catch(err){}
+    ENGINE_READY=!!(window.MailClient && typeof MailClient.sendCode==='function');
+    if(ENGINE_READY) showEngine('✓ 已直连无桥发信引擎 · 点「获取验证码」就发',true);
+    else if(p && Date.now()-p.t<10*60*1000){
+      showEngine('○ 登录回来了，再点一次「获取验证码」就交给发信引擎真发',false);
+      var ei=document.getElementById('lgEmail'); if(ei && !ei.value) ei.value=p.email;
+    }else showEngine('○ 无桥直连待命：点「获取验证码」会全页跳到发信引擎，登录一次回来自动接码',false);
+    return;
   }
-  if(ok){
-    el.innerHTML='✓ 专属桥已连上 · 直接调用 fa/ 的发送验证码'+extra
-      +'<br><span style="font-weight:400;font-size:11px;color:#5F6B7A">ping 返回：'+esc(pingText(info))+'</span>'
-      +(needLogin?'<br><span style="font-weight:400;font-size:11px;color:#D93025">fa/ 的验证码服务这次没发成，按下面红色提示处理</span>':'');
-    el.style.color='#188038';
-  }else{
-    var guide='<br><span style="font-weight:400;font-size:11px;color:#5F6B7A;line-height:1.7;display:block;text-align:left;margin-top:6px">'
-      +'本页来源：<b>'+esc(location.origin)+'</b><br>'
-      +'① 白名单和微软令牌存在 <b>fa/ 那个域名</b>的浏览器存储里，不是存在本页文件里<br>'
-      +'② 用<b>同一个浏览器</b>打开 fa/ → 白名单填 <b>'+esc(location.origin)+'</b>（不带路径/尾斜杠）→ 点「保存白名单」→ 点「登录微软账户」<br>'
-      +'③ 还超时就把白名单临时改成 <b>*</b> 保存后回来刷新：能通就是来源填法或浏览器第三方 iframe 存储被拦，测完改回具体域名'
-      +'</span>';
-    el.innerHTML='○ 桥没连上'+extra
-      +'<br><span style="font-weight:400;font-size:11px;color:#5F6B7A">ping 返回：'+esc(pingText(info))+'</span>'
-      +'<br><span style="font-weight:400;font-size:11px">点下面绿色按钮去 fa/ 登录一次微软账户</span>'+guide;
-    el.style.color='#D93025';
+  var p2=null; try{ p2=JSON.parse(ls(PENDING)||'null'); }catch(err){}
+  var e=(r.email||(p2&&p2.email)||'').trim();
+  lsDel(PENDING);
+  if(location.hash) history.replaceState(null,'',location.pathname+location.search);
+  var code=String(r.code||'');
+  if(!/^\d{6}$/.test(code) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){
+    openMail(); lgErr('发信引擎回来的码不完整，再点一次「获取验证码」'); return;
   }
-  if(btn) btn.style.display=(ok&&!needLogin)?'none':'block';
+  var peek=await qPeek();
+  if(!peek.ok){ openMail(); lgErr('今天 5 次已用完，明天零点自动恢复'); tick(); return; }
+  var exp=(typeof r.exp==='number' && r.exp>Date.now())?r.exp:(Date.now()+FIVE_MIN);
+  var q=await qTake();
+  var h=await digest(code);
+  lsSet(VSTATE, JSON.stringify({email:e, hash:h, exp:exp, sentAt:Date.now()}));
+  var ei=document.getElementById('lgEmail'); if(ei) ei.value=e;
+  document.getElementById('lgCode').value='';
+  openMail();
+  lgErr('已发送，去邮箱查收（含垃圾箱）；今日还剩 '+(q.ok?q.left:peek.left)+' 次');
+  say('验证码已发到 '+e);
+  showEngine('✓ 已直连无桥发信引擎 · 验证码已由引擎真发',true);
+  tick();
 }
-connectBridge();
+
 var PROVIDERS = [
   {re:/@qq\.com$/i,            imap:'imap.qq.com',   smtp:'smtp.qq.com',   port:993, name:'QQ邮箱'},
   {re:/@foxmail\.com$/i,       imap:'imap.qq.com',   smtp:'smtp.qq.com',   port:993, name:'QQ邮箱'},
@@ -713,26 +699,27 @@ async function sendCode(){
   b.disabled=true; b.textContent='发送中…';
   renderQuota();
   try{
-    /* 连上就直调 fa/ 的发送验证码功能，本页不再另造一套验证码 */
-    var r=await MailClient.sendCode(e);
+    var r;
+    try{ r=await engineCall(e); }
+    catch(err){ if(err && err.message==='__NEED_JUMP__'){ engineJump(e); return; } throw err; }
     var code=String(r && r.code ? r.code : '');
-    if(!/^\d{6}$/.test(code)) throw new Error('fa/ 没返回验证码，检查那边的登录态');
-    /* 有效期直接用 fa/ 回传的 expireAt，本页只存哈希、不显示明文 */
+    if(!/^\d{6}$/.test(code)) throw new Error('发信引擎没返回验证码');
     var exp=(r && typeof r.expireAt==='number' && r.expireAt>Date.now()) ? r.expireAt : (Date.now()+FIVE_MIN);
-    var q=await qTake();   // 只有真发了信才扣一次
+    var q=await qTake();   // 只有确认引擎真发了信才扣一次
     var h=await digest(code);
     lsSet(VSTATE, JSON.stringify({email:e, hash:h, exp:exp, sentAt:Date.now()}));
     document.getElementById('lgCode').value='';
     lgErr('已发送，去邮箱查收（含垃圾箱）；今日还剩 '+(q.ok?q.left:peek.left)+' 次');
     say('验证码已发到 '+e);
+    showEngine('✓ 已直连无桥发信引擎 · 验证码已由引擎真发',true);
   }catch(err){
     var raw=(err && (err.message||err.error))?String(err.message||err.error):'发送失败，检查网络';
     var m=raw;
-    if(/桥没响应|没响应|ping 超时/i.test(raw)) m='专属桥没连上：用同一个浏览器打开 fa/，白名单填 https://fjyouxiang.qd.je 并点「保存白名单」，再点「登录微软账户」，回来刷新；本次不扣次数';
-    else if(/429|quota|limit/i.test(raw)) m='发信额度到了：微软账户有每日收件人上限，等明天再看；不是每月 200 封那种第三方额度';
-    else if(/未登录|login|token|sign.?in/i.test(raw)) m='fa/ 顶部还是「未登录」：点绿色按钮打开 fa/ → 点「登录微软账户」走完登录 → 回来再点获取；本次不扣次数';
+    if(/429|quota|limit/i.test(raw)) m='引擎防狂按到了：同邮箱 60 秒 / 每邮箱每天 10 封 / 全站每天 200 封，等会儿再试；本次不扣次数';
+    else if(/未登录|login|token|sign.?in/i.test(raw)) m='引擎那边还是「未登录」：点一次「获取验证码」会全页跳过去登录微软账户，回来自动继续；本次不扣次数';
+    else if(/没返回验证码|__NEED_JUMP__|发送失败/i.test(raw)) m='发信引擎这次没发成：点「获取验证码」会全页跳到引擎页，登录一次回来再点；本次不扣次数';
     lgErr(m);
-    showBridge(BRIDGE_OK, LAST_PING || raw, true);   // 桥仍连着，只是 fa/ 这次没发成
+    showEngine('○ 引擎这次没发成，按上面红字处理（不扣次数）',false);
   }
   tick();
 }
@@ -768,12 +755,12 @@ function renderAcct(){
   var b=document.getElementById('acctBox');
   if(!b) return;
   if(getEmail()){
-    b.innerHTML='<b>'+esc(getEmail())+'</b><br>登录方式：邮箱验证码（自建发信桥）<br>服务商：'
+    b.innerHTML='<b>'+esc(getEmail())+'</b><br>登录方式：邮箱验证码（无桥发信引擎）<br>服务商：'
       +esc(ls('fjmail_provider')||'-')+'<br>收件：'+esc(ls('fjmail_imap')||'-')
       +'<br>发件：'+esc(ls('fjmail_smtp')||'-');
   } else { b.innerHTML='未登录'; }
 }
-/* 验证码已由自己的发信页真发进邮箱，不再需要授权码帮助弹窗 */
+/* 验证码已由无桥发信引擎真发进邮箱，不再需要授权码帮助弹窗 */
 function showAcct(){ renderAcct(); document.getElementById('acctMask').classList.add('on'); }
 document.getElementById('loginBtn').onclick = function(){
   if (getToken()) showAcct(); else openMail();
@@ -785,7 +772,7 @@ function openMail(){ lgErr(''); document.getElementById('mailMask').classList.ad
 function closeMail(){ document.getElementById('mailMask').classList.remove('on'); }
 document.getElementById('mailClose').onclick = closeMail;
 document.getElementById('mailClose2').onclick = closeMail;
-document.getElementById('lgGoLogin').onclick = function(){ window.open(BRIDGE,'_blank'); };
+document.getElementById('lgGoLogin').onclick = function(){ location.href=ENGINE; };
 document.getElementById('mailMask').addEventListener('click', function(e){ if (e.target===this) closeMail(); });
 document.addEventListener('keydown', function(e){ if (e.key==='Escape') closeMail(); });
 document.getElementById('lgGet').onclick = sendCode;
@@ -795,7 +782,7 @@ document.getElementById('lgEmail').addEventListener('keydown', function(ev){
   if (ev.key==='Enter'){ document.getElementById('lgCode').focus(); } });
 document.getElementById('acctLogout').onclick = function(){
   doLogout(); document.getElementById('acctMask').classList.remove('on'); };
-renderAcct(); tick();
+resumeEngine(); renderAcct(); tick();
 
 </script>
 </body>
